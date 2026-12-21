@@ -23,7 +23,35 @@ Variables d'environnement : `PORT` (3000 par défaut) et `HOST` (`0.0.0.0` par d
 
 Le serveur (`server.js`) sert l'interface **et** les sessions en ligne (WebSocket sur le chemin `/ws`) depuis un seul port. Une route `/healthz` répond `ok` pour la supervision.
 
-### Avec Docker
+### Avec Docker (recommandé)
+
+Prérequis : Docker et le plugin Docker Compose sur le serveur.
+
+```bash
+git clone https://github.com/Zaneriis/gomoku.git
+cd gomoku
+docker compose up -d --build
+```
+
+Le jeu répond alors sur `http://<votre-serveur>:3000`. Commandes utiles :
+
+| Action | Commande |
+| --- | --- |
+| Voir l'état (le conteneur passe à `healthy`) | `docker compose ps` |
+| Suivre les journaux | `docker compose logs -f` |
+| Mettre à jour après un `git pull` | `docker compose up -d --build` |
+| Arrêter | `docker compose down` |
+
+Pour exposer un autre port de l'hôte, créez un fichier `.env` à côté de `docker-compose.yml` :
+
+```bash
+echo "GOMOKU_PORT=8080" > .env
+docker compose up -d
+```
+
+Le conteneur tourne avec l'utilisateur non privilégié `node`, un système de fichiers en lecture seule, un redémarrage automatique (`unless-stopped`), une vérification de santé sur `/healthz` et des journaux limités à 30 Mo. Il s'arrête proprement sur `docker stop`.
+
+Sans Compose :
 
 ```bash
 docker build -t gomoku .

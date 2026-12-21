@@ -1,0 +1,20 @@
+services:
+  gomoku:
+    build: .
+    image: gomoku:latest
+    container_name: gomoku
+    restart: unless-stopped
+    ports:
+      # « port de l'hôte : port du conteneur ». Changez GOMOKU_PORT pour utiliser un autre port.
+      - "${GOMOKU_PORT:-3000}:3000"
+    environment:
+      NODE_ENV: production
+    init: true
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

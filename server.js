@@ -106,7 +106,17 @@ export function createServer() {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  createServer().listen(PORT, HOST, () => {
+  const server = createServer();
+  server.listen(PORT, HOST, () => {
     console.log(`Gomoku prêt sur http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}`);
   });
+  // arrêt propre (docker stop, systemctl stop…)
+  for (const signal of ['SIGTERM', 'SIGINT']) {
+    process.on(signal, () => {
+      console.log(`${signal} reçu, arrêt du serveur…`);
+      server.close(() => process.exit(0));
+      server.closeAllConnections?.();
+      setTimeout(() => process.exit(0), 3000).unref();
+    });
+  }
 }
