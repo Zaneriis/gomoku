@@ -1,0 +1,18 @@
+{
+  "name": "gomoku",
+  "version": "1.0.0",
+  "description": "Gomoku en ligne : deux joueurs sur un même écran, contre une IA ou à distance",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "ws": "^8.23.4"
+  }
+}

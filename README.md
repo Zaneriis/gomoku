@@ -1,0 +1,97 @@
+# Gomoku · L'Horlogerie des Roses
+
+Gomoku (cinq en ligne) dans le navigateur, au thème sombre floral et steampunk.
+
+- **Duel au salon** : deux joueurs sur le même écran.
+- **Contre l'automate** : une IA à trois niveaux (Apprenti, Artisan, Maître horloger), calculée dans un Web Worker.
+- **Partie à distance** : un joueur crée une session, l'autre la rejoint avec un code à 5 caractères ou un lien. Reconnexion automatique, revanche (les couleurs s'échangent), petite discussion.
+- Plateau 13×13, 15×15 ou 19×19, règle libre ou « cinq exactement », sons synthétisés, jouable au clavier (flèches + Entrée), interface responsive.
+
+## Lancer en local
+
+Node.js 18 ou plus récent :
+
+```bash
+npm install
+npm start          # http://localhost:3000
+npm test           # règles, IA et serveur
+```
+
+Variables d'environnement : `PORT` (3000 par défaut) et `HOST` (`0.0.0.0` par défaut).
+
+## Héberger sur votre serveur
+
+Le serveur (`server.js`) sert l'interface **et** les sessions en ligne (WebSocket sur le chemin `/ws`) depuis un seul port. Une route `/healthz` répond `ok` pour la supervision.
+
+### Avec Docker
+
+```bash
+docker build -t gomoku .
+docker run -d --name gomoku --restart unless-stopped -p 3000:3000 gomoku
+```
+
+### Sans Docker (systemd)
+
+```ini
+# /etc/systemd/system/gomoku.service
+[Unit]
+Description=Gomoku
+After=network.target
+
+[Service]
+WorkingDirectory=/opt/gomoku
+ExecStart=/usr/bin/node server.js
+Environment=PORT=3000
+Restart=always
+User=www-data
+
+[Install]
+WantedBy=multi-user.target
+```
+
+```bash
+cd /opt/gomoku && npm ci --omit=dev
+sudo systemctl enable --now gomoku
+```
+
+### Derrière Nginx (HTTPS)
+
+Le proxy doit laisser passer la mise à niveau WebSocket :
+
+```nginx
+server {
+    server_name gomoku.example.com;
+
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host $host;
+        proxy_read_timeout 3600s;
+    }
+}
+```
+
+En HTTPS, le navigateur se connecte automatiquement en `wss://`.
+
+## Fonctionnement des sessions
+
+- Le serveur fait autorité : il vérifie le tour et la validité de chaque coup avec le même moteur de règles que le navigateur (`public/js/gomoku.js`).
+- Chaque joueur reçoit un jeton conservé dans l'onglet : en cas de rechargement ou de coupure réseau, il reprend sa place automatiquement.
+- Les sessions sont gardées en mémoire ; une session sans joueur connecté est supprimée au bout de 30 minutes. Un redémarrage du serveur efface les sessions en cours.
+
+## Structure
+
+```
+server.js            serveur HTTP + WebSocket
+src/rooms.js         gestion des sessions en ligne
+public/index.html    interface
+public/css/style.css thème
+public/js/gomoku.js  règles (partagées avec le serveur)
+public/js/ai.js      IA (négamax alpha-bêta, évaluation par fenêtres)
+public/js/board.js   plateau SVG
+public/js/app.js     modes de jeu et menus
+public/js/online.js  client WebSocket
+test/                tests (node --test)
+```

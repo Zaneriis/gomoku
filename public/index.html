@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#140c13">
+  <meta name="description" content="Gomoku, cinq en ligne : jouez à deux sur le même écran, contre un automate ou à distance.">
+  <title>Gomoku · L'Horlogerie des Roses</title>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Symboles réutilisables -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="gear" viewBox="-50 -50 100 100">
+        <path d="M-6-49h12l2 10a40 40 0 0 1 9 4l9-6 8 8-6 9a40 40 0 0 1 4 9l10 2v12l-10 2a40 40 0 0 1-4 9l6 9-8 8-9-6a40 40 0 0 1-9 4l-2 10h-12l-2-10a40 40 0 0 1-9-4l-9 6-8-8 6-9a40 40 0 0 1-4-9l-10-2v-12l10-2a40 40 0 0 1 4-9l-6-9 8-8 9 6a40 40 0 0 1 9-4zM0-22a22 22 0 1 0 0 44 22 22 0 1 0 0-44zM0-12a12 12 0 1 1 0 24 12 12 0 1 1 0-24z" fill-rule="evenodd"/>
+        <g stroke="currentColor" stroke-width="3" opacity=".5">
+          <path d="M0-22V-12M0 12V22M-22 0H-12M12 0H22"/>
+        </g>
+      </symbol>
+      <symbol id="rose" viewBox="-50 -50 100 100">
+        <g opacity=".45">
+          <path d="M0-44C16-44 30-30 28-14 22-24 10-28 0-26-10-28-22-24-28-14-30-30-16-44 0-44z"/>
+          <path d="M40-6C46 10 36 30 18 36 24 26 26 12 22 2 28 0 36-2 40-6z"/>
+          <path d="M-40-6C-46 10-36 30-18 36-24 26-26 12-22 2-28 0-36-2-40-6z"/>
+          <path d="M-22 34C-10 44 10 44 22 34 10 30 0 26 0 20 0 26-10 30-22 34z"/>
+        </g>
+        <g opacity=".7">
+          <path d="M0-30C14-32 26-20 24-6 18-16 8-20 0-18-8-20-18-16-24-6-26-20-14-32 0-30z"/>
+          <path d="M26-2C28 14 18 26 4 28 12 20 16 10 14 2 18 0 22 0 26-2z"/>
+          <path d="M-26-2C-28 14-18 26-4 28-12 20-16 10-14 2-18 0-22 0-26-2z"/>
+        </g>
+        <circle r="17"/>
+        <path d="M-1-3C3-6 8-2 6 3 4 9-4 10-8 6-13 1-10-9-2-12 6-15 15-9 15 0 15 9 8 15 0 16" fill="none" stroke="#2a0f1c" stroke-width="2.4" stroke-linecap="round" opacity=".75"/>
+      </symbol>
+      <symbol id="leaf" viewBox="-30 -12 60 24">
+        <path d="M-28 0C-14-12 14-12 28 0 14 12-14 12-28 0z"/>
+        <path d="M-26 0H26" stroke="#0e0a0c" stroke-width="1.5" opacity=".5"/>
+      </symbol>
+      <symbol id="flourish" viewBox="0 0 200 24">
+        <path d="M0 12H70M130 12H200" stroke="currentColor" stroke-width="1.2" fill="none"/>
+        <path d="M70 12c8-10 18-10 22 0-4 10-14 10-22 0zM130 12c-8-10-18-10-22 0 4 10 14 10 22 0z" fill="none" stroke="currentColor" stroke-width="1.2"/>
+        <circle cx="100" cy="12" r="5" fill="currentColor"/>
+        <circle cx="100" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="2 2.5"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- Décor : engrenages et roses en arrière-plan -->
+  <div class="backdrop" aria-hidden="true">
+    <svg class="deco gear g1"><use href="#gear"/></svg>
+    <svg class="deco gear g2"><use href="#gear"/></svg>
+    <svg class="deco gear g3"><use href="#gear"/></svg>
+    <svg class="deco gear g4"><use href="#gear"/></svg>
+    <svg class="deco rose r1"><use href="#rose"/></svg>
+    <svg class="deco rose r2"><use href="#rose"/></svg>
+    <svg class="deco rose r3"><use href="#rose"/></svg>
+    <svg class="deco leaf l1"><use href="#leaf"/></svg>
+    <svg class="deco leaf l2"><use href="#leaf"/></svg>
+    <svg class="deco leaf l3"><use href="#leaf"/></svg>
+  </div>
+
+  <header class="site-header">
+    <button class="brand" type="button" data-action="home" aria-label="Retour à l'accueil">
+      <span class="brand-emblem" aria-hidden="true">
+        <svg class="emblem-gear"><use href="#gear"/></svg>
+        <svg class="emblem-rose"><use href="#rose"/></svg>
+      </span>
+      <span class="brand-text">
+        <span class="brand-title">Gomoku</span>
+        <span class="brand-sub">L'Horlogerie des Roses</span>
+      </span>
+    </button>
+  </header>
+
+  <main id="app">
+    <!-- ======== Accueil ======== -->
+    <section id="screen-menu" class="screen is-active" aria-labelledby="menu-title">
+      <div class="intro">
+        <h1 id="menu-title">Cinq en ligne</h1>
+        <svg class="flourish" aria-hidden="true"><use href="#flourish"/></svg>
+        <p>Alignez cinq pierres, horizontalement, verticalement ou en diagonale, avant votre adversaire.</p>
+      </div>
+
+      <div class="modes">
+        <article class="card mode">
+          <div class="mode-icon" aria-hidden="true">
+            <span class="stone-icon black"></span><span class="stone-icon white"></span>
+          </div>
+          <h2>Duel au salon</h2>
+          <p>Deux joueurs, un seul écran. Passez-vous la souris à chaque coup.</p>
+          <div class="field-row">
+            <label class="field"><span>Noir</span><input id="local-black" type="text" maxlength="24" placeholder="Joueur 1" autocomplete="off"></label>
+            <label class="field"><span>Blanc</span><input id="local-white" type="text" maxlength="24" placeholder="Joueur 2" autocomplete="off"></label>
+          </div>
+          <button class="btn primary" type="button" data-action="start-local">Commencer le duel</button>
+        </article>
+
+        <article class="card mode">
+          <div class="mode-icon" aria-hidden="true">
+            <svg class="mini-gear"><use href="#gear"/></svg>
+          </div>
+          <h2>Contre l'automate</h2>
+          <p>Affrontez une mécanique pensante, de l'apprenti au maître horloger.</p>
+          <fieldset class="segmented" aria-label="Difficulté">
+            <legend>Difficulté</legend>
+            <label><input type="radio" name="ai-level" value="easy"><span>Apprenti</span></label>
+            <label><input type="radio" name="ai-level" value="medium" checked><span>Artisan</span></label>
+            <label><input type="radio" name="ai-level" value="hard"><span>Maître</span></label>
+          </fieldset>
+          <fieldset class="segmented" aria-label="Votre couleur">
+            <legend>Vous jouez</legend>
+            <label><input type="radio" name="ai-color" value="black" checked><span>Noir (1er)</span></label>
+            <label><input type="radio" name="ai-color" value="white"><span>Blanc</span></label>
+          </fieldset>
+          <button class="btn primary" type="button" data-action="start-ai">Défier l'automate</button>
+        </article>
+
+        <article class="card mode">
+          <div class="mode-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48" class="mini-tele"><path d="M6 30a18 18 0 0 1 36 0" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M13 30a11 11 0 0 1 22 0" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="24" cy="30" r="4" fill="currentColor"/><path d="M24 34v8M16 42h16" stroke="currentColor" stroke-width="2.5"/></svg>
+          </div>
+          <h2>Partie à distance</h2>
+          <p>Créez une session et partagez son code, ou rejoignez celle d'un ami.</p>
+          <label class="field"><span>Votre nom</span><input id="online-name" type="text" maxlength="24" placeholder="Voyageur" autocomplete="nickname"></label>
+          <div class="online-actions">
+            <button class="btn primary" type="button" data-action="create-room">Créer une session</button>
+            <form class="join-form" id="join-form">
+              <label class="field"><span>Code</span><input id="join-code" type="text" maxlength="5" placeholder="ABCDE" autocomplete="off" autocapitalize="characters" spellcheck="false" pattern="[A-Za-z0-9]{5}"></label>
+              <button class="btn" type="submit">Rejoindre</button>
+            </form>
+          </div>
+        </article>
+      </div>
+
+      <details class="card settings">
+        <summary>Réglages du plateau</summary>
+        <div class="settings-body">
+          <fieldset class="segmented" aria-label="Taille du plateau">
+            <legend>Plateau</legend>
+            <label><input type="radio" name="board-size" value="13"><span>13 × 13</span></label>
+            <label><input type="radio" name="board-size" value="15" checked><span>15 × 15</span></label>
+            <label><input type="radio" name="board-size" value="19"><span>19 × 19</span></label>
+          </fieldset>
+          <label class="toggle">
+            <input type="checkbox" id="exact-five">
+            <span class="toggle-track" aria-hidden="true"></span>
+            <span>Cinq exactement (un alignement de six ou plus ne gagne pas)</span>
+          </label>
+          <label class="toggle">
+            <input type="checkbox" id="sound-on" checked>
+            <span class="toggle-track" aria-hidden="true"></span>
+            <span>Sons mécaniques</span>
+          </label>
+        </div>
+      </details>
+    </section>
+
+    <!-- ======== Jeu ======== -->
+    <section id="screen-game" class="screen" aria-label="Partie en cours">
+      <div class="game-layout">
+        <div class="board-wrap">
+          <div class="board-frame">
+            <svg id="board" class="board" role="grid" aria-label="Plateau de jeu"></svg>
+          </div>
+        </div>
+
+        <aside class="panel">
+          <div class="players">
+            <div class="player card" id="player-black" data-color="black">
+              <span class="stone-icon black" aria-hidden="true"></span>
+              <div class="player-info">
+                <span class="player-name">Noir</span>
+                <span class="player-meta"></span>
+              </div>
+              <span class="player-score" title="Victoires">0</span>
+            </div>
+            <div class="player card" id="player-white" data-color="white">
+              <span class="stone-icon white" aria-hidden="true"></span>
+              <div class="player-info">
+                <span class="player-name">Blanc</span>
+                <span class="player-meta"></span>
+              </div>
+              <span class="player-score" title="Victoires">0</span>
+            </div>
+          </div>
+
+          <div class="status card" role="status" aria-live="polite">
+            <svg class="status-gear" aria-hidden="true"><use href="#gear"/></svg>
+            <span id="status-text">À Noir de jouer</span>
+          </div>
+
+          <div class="room-box card" id="room-box" hidden>
+            <div class="room-head">
+              <span>Session</span>
+              <strong id="room-code" class="room-code">-----</strong>
+            </div>
+            <div class="room-buttons">
+              <button class="btn small" type="button" data-action="copy-link">Copier le lien</button>
+              <button class="btn small" type="button" data-action="copy-code">Copier le code</button>
+            </div>
+            <div class="chat" id="chat">
+              <ol class="chat-log" id="chat-log" aria-live="polite"></ol>
+              <form class="chat-form" id="chat-form">
+                <input id="chat-input" type="text" maxlength="200" placeholder="Un mot à votre adversaire…" autocomplete="off" aria-label="Message">
+                <button class="btn small" type="submit">Envoyer</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="controls">
+            <button class="btn" type="button" data-action="undo" id="btn-undo">Annuler le coup</button>
+            <button class="btn primary" type="button" data-action="restart" id="btn-restart">Nouvelle partie</button>
+            <button class="btn ghost" type="button" data-action="home">Menu</button>
+          </div>
+
+          <p class="move-count"><span id="move-count">0</span> coups joués</p>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="alert" hidden></div>
+
+  <dialog class="card result" id="result-dialog">
+    <svg class="result-rose" aria-hidden="true"><use href="#rose"/></svg>
+    <h2 id="result-title">Victoire</h2>
+    <p id="result-text"></p>
+    <div class="result-actions">
+      <button class="btn primary" type="button" data-action="restart" id="result-again">Rejouer</button>
+      <button class="btn ghost" type="button" data-action="close-result">Voir le plateau</button>
+    </div>
+  </dialog>
+
+  <footer class="site-footer">
+    <svg class="flourish" aria-hidden="true"><use href="#flourish"/></svg>
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
