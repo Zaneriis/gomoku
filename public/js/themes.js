@@ -14,7 +14,7 @@ export const THEMES = [
   {
     id: 'blackpink',
     label: 'Black Pink',
-    subtitle: 'Noir & Rose',
+    subtitle: 'Live · Noir & Rose',
   },
 ];
 

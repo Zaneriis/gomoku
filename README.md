@@ -21,7 +21,7 @@ Chaque thème est un simple fichier de variables CSS dans `public/css/themes/` :
 2. ajoutez `<link rel="stylesheet" href="css/themes/ocean.css">` dans `public/index.html`, à côté des autres thèmes ;
 3. déclarez-le dans `public/js/themes.js` : `{ id: 'ocean', label: 'Océan', subtitle: 'Sous la vague' }`.
 
-Le premier thème de la liste dans `themes.js` est celui proposé par défaut. Les variables `--show-gears`, `--show-hearts` et `--show-leaves` (`block` ou `none`) choisissent le décor d'arrière-plan.
+Le premier thème de la liste dans `themes.js` est celui proposé par défaut. Les variables `--show-gears`, `--show-roses`, `--show-leaves`, `--show-hearts` et `--show-stage` (`block` ou `none`) choisissent le décor d’arrière-plan ; `--show-stage` active la scène de concert (projecteurs, paillettes, sol lumineux) du thème Black Pink.
 
 ## Lancer en local
 

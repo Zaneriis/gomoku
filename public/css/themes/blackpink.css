@@ -1,5 +1,7 @@
 /* ==========================================================================
-   Thème « Black Pink » : noir laqué et rose vif, éclats et cœurs.
+   Thème « Black Pink » : inspiré des concerts du groupe de K-pop.
+   Ambiance scène : faisceaux de projecteurs, paillettes, néons roses,
+   glam noir et rose. Aucune marque ni logo, juste l'esprit.
    ========================================================================== */
 
 :root[data-theme="blackpink"] {
@@ -13,7 +15,7 @@
 
   --bg: #060606;
   --bg-mid: rgba(18, 12, 15, .92);
-  --bg-glow-1: rgba(255, 45, 135, .30);
+  --bg-glow-1: rgba(255, 45, 135, .22);
   --bg-glow-2: rgba(255, 160, 205, .12);
   --bg-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 90 90'%3E%3Cg fill='%23ff4fa3' fill-opacity='.06'%3E%3Cpath d='M45 30c-3-6-13-6-13 2 0 7 13 14 13 14s13-7 13-14c0-8-10-8-13-2z'/%3E%3Cpath d='M10 75l2-6 2 6 6 2-6 2-2 6-2-6-6-2zM80 10l1.5-4 1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5z'/%3E%3C/g%3E%3C/svg%3E");
 
@@ -32,16 +34,16 @@
   --accent-deep: #7a0f40;
   --tertiary: #f2f2f2;
 
-  --surface-1: rgba(30, 22, 26, .94);
-  --surface-2: rgba(9, 8, 9, .96);
+  --surface-1: rgba(26, 18, 22, .86);
+  --surface-2: rgba(6, 5, 6, .9);
   --surface-sheen: rgba(255, 120, 190, .07);
   --field-bg: rgba(0, 0, 0, .7);
   --btn-1: rgba(48, 30, 39, .95);
   --btn-2: rgba(14, 10, 12, .98);
   --overlay: rgba(0, 0, 0, .7);
 
-  --board-frame: radial-gradient(circle at 25% 15%, rgba(255, 255, 255, .35), transparent 45%),
-    linear-gradient(135deg, #ffb0d4, #ff4fa3 30%, #b3125a 60%, #ff4fa3 85%, #ffd3e7);
+  --board-frame: radial-gradient(circle at 25% 12%, rgba(255, 255, 255, .22), transparent 40%),
+    linear-gradient(135deg, #2a2a2d, #0b0b0c 35%, #1d1d20 60%, #050505 85%, #2a2a2d);
   --board-1: #1c1c1e;
   --board-2: #111112;
   --board-3: #050505;
@@ -75,5 +77,20 @@
   --show-gears: none;
   --show-hearts: block;
   --show-leaves: none;
+  --show-roses: none;
   --theme-color: #060606;
+
+  /* Scène de concert */
+  --show-stage: block;
+  --beam-color: rgba(255, 61, 154, .55);
+  --beam-color-2: rgba(255, 220, 240, .35);
+  --glitter-1: rgba(255, 255, 255, .9);
+  --glitter-2: rgba(255, 120, 190, .95);
+  --floor-glow: rgba(255, 45, 135, .45);
+  --title-filter: drop-shadow(0 0 6px rgba(255, 61, 154, .9)) drop-shadow(0 0 18px rgba(255, 61, 154, .5));
+  --heading-glow: 0 0 8px rgba(255, 61, 154, .8), 0 0 24px rgba(255, 61, 154, .45);
+  --heading-glow-soft: 0 0 10px rgba(255, 61, 154, .55);
+  --frame-trim: 2px solid #ff4fa3;
+  --frame-trim-glow: 0 0 10px rgba(255, 61, 154, .8), inset 0 0 10px rgba(255, 61, 154, .5);
+  --board-neon: 0 0 26px rgba(255, 61, 154, .55), 0 0 70px rgba(255, 61, 154, .25);
 }
