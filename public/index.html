@@ -5,12 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#140c13">
   <meta name="description" content="Gomoku, cinq en ligne : jouez à deux sur le même écran, contre un automate ou à distance.">
-  <title>Gomoku · L'Horlogerie des Roses</title>
+  <title>Gomoku</title>
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Bebas+Neue&family=Poppins:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <!-- Thèmes : un fichier par thème, déclaré aussi dans js/themes.js -->
+  <link rel="stylesheet" href="css/themes/steampunk.css">
+  <link rel="stylesheet" href="css/themes/blackpink.css">
   <link rel="stylesheet" href="css/style.css">
+  <script>
+    // applique le thème mémorisé avant l'affichage, pour éviter un flash
+    try {
+      var t = JSON.parse(localStorage.getItem('gomoku-prefs') || '{}').theme;
+      if (t) document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
 </head>
 <body>
   <!-- Symboles réutilisables -->
@@ -35,11 +45,17 @@
           <path d="M-26-2C-28 14-18 26-4 28-12 20-16 10-14 2-18 0-22 0-26-2z"/>
         </g>
         <circle r="17"/>
-        <path d="M-1-3C3-6 8-2 6 3 4 9-4 10-8 6-13 1-10-9-2-12 6-15 15-9 15 0 15 9 8 15 0 16" fill="none" stroke="#2a0f1c" stroke-width="2.4" stroke-linecap="round" opacity=".75"/>
+        <path d="M-1-3C3-6 8-2 6 3 4 9-4 10-8 6-13 1-10-9-2-12 6-15 15-9 15 0 15 9 8 15 0 16" fill="none" style="stroke: var(--deco-flower-core)" stroke-width="2.4" stroke-linecap="round" opacity=".75"/>
       </symbol>
       <symbol id="leaf" viewBox="-30 -12 60 24">
         <path d="M-28 0C-14-12 14-12 28 0 14 12-14 12-28 0z"/>
         <path d="M-26 0H26" stroke="#0e0a0c" stroke-width="1.5" opacity=".5"/>
+      </symbol>
+      <symbol id="heart" viewBox="-50 -50 100 100">
+        <path d="M0 40C-18 26-44 8-44-14-44-30-32-40-20-40-10-40-3-34 0-26 3-34 10-40 20-40 32-40 44-30 44-14 44 8 18 26 0 40z"/>
+      </symbol>
+      <symbol id="sparkle" viewBox="-50 -50 100 100">
+        <path d="M0-48C4-14 14-4 48 0 14 4 4 14 0 48-4 14-14 4-48 0-14-4-4-14 0-48z"/>
       </symbol>
       <symbol id="flourish" viewBox="0 0 200 24">
         <path d="M0 12H70M130 12H200" stroke="currentColor" stroke-width="1.2" fill="none"/>
@@ -62,6 +78,13 @@
     <svg class="deco leaf l1"><use href="#leaf"/></svg>
     <svg class="deco leaf l2"><use href="#leaf"/></svg>
     <svg class="deco leaf l3"><use href="#leaf"/></svg>
+    <svg class="deco heart h1"><use href="#heart"/></svg>
+    <svg class="deco heart h2"><use href="#heart"/></svg>
+    <svg class="deco heart h3"><use href="#heart"/></svg>
+    <svg class="deco sparkle s1"><use href="#sparkle"/></svg>
+    <svg class="deco sparkle s2"><use href="#sparkle"/></svg>
+    <svg class="deco sparkle s3"><use href="#sparkle"/></svg>
+    <svg class="deco sparkle s4"><use href="#sparkle"/></svg>
   </div>
 
   <header class="site-header">
@@ -69,11 +92,15 @@
       <span class="brand-emblem" aria-hidden="true">
         <svg class="emblem-gear"><use href="#gear"/></svg>
         <svg class="emblem-rose"><use href="#rose"/></svg>
+        <svg class="emblem-heart"><use href="#heart"/></svg>
       </span>
       <span class="brand-text">
         <span class="brand-title">Gomoku</span>
-        <span class="brand-sub">L'Horlogerie des Roses</span>
+        <span class="brand-sub" id="brand-sub">L'Horlogerie des Roses</span>
       </span>
+    </button>
+    <button class="theme-switch" type="button" data-action="next-theme" id="theme-switch" aria-label="Changer de thème" title="Changer de thème">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.8-1.7h2.1A4.3 4.3 0 0 0 21 11c0-4.4-4-8-9-8z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="7.5" cy="11" r="1.5" fill="currentColor"/><circle cx="10" cy="7" r="1.5" fill="currentColor"/><circle cx="14.5" cy="7" r="1.5" fill="currentColor"/></svg>
     </button>
   </header>
 
@@ -140,6 +167,9 @@
       <details class="card settings">
         <summary>Réglages du plateau</summary>
         <div class="settings-body">
+          <fieldset class="segmented" id="theme-picker" aria-label="Thème">
+            <legend>Thème</legend>
+          </fieldset>
           <fieldset class="segmented" aria-label="Taille du plateau">
             <legend>Plateau</legend>
             <label><input type="radio" name="board-size" value="13"><span>13 × 13</span></label>

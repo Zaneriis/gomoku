@@ -4,6 +4,7 @@ import { Game, BLACK, WHITE } from './gomoku.js';
 import { BoardView } from './board.js';
 import { OnlineClient } from './online.js';
 import { sounds, setSoundEnabled } from './sound.js';
+import { THEMES, DEFAULT_THEME, applyTheme } from './themes.js';
 
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => [...document.querySelectorAll(sel)];
@@ -44,7 +45,41 @@ function settings() {
   };
 }
 
+/* Thèmes */
+function buildThemePicker() {
+  const picker = $('#theme-picker');
+  for (const theme of THEMES) {
+    const label = document.createElement('label');
+    const input = document.createElement('input');
+    input.type = 'radio';
+    input.name = 'theme';
+    input.value = theme.id;
+    input.addEventListener('change', () => setTheme(theme.id));
+    const span = document.createElement('span');
+    span.textContent = theme.label;
+    label.append(input, span);
+    picker.append(label);
+  }
+}
+
+function setTheme(id) {
+  const theme = applyTheme(id);
+  prefs.theme = theme.id;
+  savePrefs();
+  const input = $(`input[name="theme"][value="${theme.id}"]`);
+  if (input) input.checked = true;
+  $('#theme-switch').title = `Thème : ${theme.label} (cliquer pour changer)`;
+}
+
+function nextTheme() {
+  const i = THEMES.findIndex((t) => t.id === document.documentElement.dataset.theme);
+  setTheme(THEMES[(i + 1) % THEMES.length].id);
+  toast(`Thème : ${THEMES[(i + 1) % THEMES.length].label}`, 1500);
+}
+
 function restorePrefs() {
+  buildThemePicker();
+  setTheme(prefs.theme || DEFAULT_THEME);
   if (prefs.size) {
     const r = $(`input[name="board-size"][value="${prefs.size}"]`);
     if (r) r.checked = true;
@@ -145,7 +180,7 @@ function startAI() {
   state.ai.human = human;
   state.names = {
     [human]: 'Vous',
-    [human === BLACK ? WHITE : BLACK]: `Automate · ${AI_LABEL[level]}`,
+    [human === BLACK ? WHITE : BLACK]: 'Automate',
   };
   state.scores = { [BLACK]: 0, [WHITE]: 0 };
   state.game = new Game({ size, exactFive });
@@ -305,6 +340,7 @@ function update() {
     const meta = card.querySelector('.player-meta');
     meta.classList.remove('offline');
     let text = COLOR_LABEL[c];
+    if (state.mode === 'ai' && c !== state.ai.human) text = `${COLOR_LABEL[c]} · ${AI_LABEL[state.ai.level]}`;
     if (state.mode === 'online') {
       const p = state.online.room?.players[nameOf(c)];
       if (!p) text = 'En attente…';
@@ -558,6 +594,7 @@ const actions = {
   restart,
   undo,
   'close-result': closeResult,
+  'next-theme': nextTheme,
   'copy-link': () => copy(`${location.origin}${location.pathname}?session=${state.online.code}`, 'Lien copié : envoyez-le à votre adversaire.'),
   'copy-code': () => copy(state.online.code, 'Code copié.'),
 };

@@ -1,11 +1,27 @@
-# Gomoku · L'Horlogerie des Roses
+# Gomoku
 
-Gomoku (cinq en ligne) dans le navigateur, au thème sombre floral et steampunk.
+Gomoku (cinq en ligne) dans le navigateur, avec deux thèmes au choix : « L'Horlogerie des Roses » (sombre, floral, steampunk) et « Black Pink » (noir et rose).
 
 - **Duel au salon** : deux joueurs sur le même écran.
 - **Contre l'automate** : une IA à trois niveaux (Apprenti, Artisan, Maître horloger), calculée dans un Web Worker.
 - **Partie à distance** : un joueur crée une session, l'autre la rejoint avec un code à 5 caractères ou un lien. Reconnexion automatique, revanche (les couleurs s'échangent), petite discussion.
 - Plateau 13×13, 15×15 ou 19×19, règle libre ou « cinq exactement », sons synthétisés, jouable au clavier (flèches + Entrée), interface responsive.
+
+## Thèmes
+
+Le joueur change de thème avec le bouton palette en haut à droite, ou dans **Réglages du plateau → Thème**. Son choix est mémorisé dans le navigateur.
+
+Chaque thème est un simple fichier de variables CSS dans `public/css/themes/` : couleurs de la page, des cartes, des boutons, du plateau, des pierres, du décor et polices. Le reste de l'interface (`style.css`, le plateau SVG) ne contient aucune couleur en dur.
+
+**Modifier un thème** : ouvrez `public/css/themes/steampunk.css` ou `blackpink.css` et changez les valeurs, par exemple `--accent` (couleur d'accent), `--board-1/2/3` (bois du plateau) ou `--stone-white-1..4` (dégradé des pierres blanches). Rechargez la page.
+
+**Ajouter un thème** :
+
+1. copiez un fichier existant, par exemple `public/css/themes/ocean.css`, et remplacez le sélecteur par `:root[data-theme="ocean"]` (gardez `:root,` seulement dans le thème par défaut) ;
+2. ajoutez `<link rel="stylesheet" href="css/themes/ocean.css">` dans `public/index.html`, à côté des autres thèmes ;
+3. déclarez-le dans `public/js/themes.js` : `{ id: 'ocean', label: 'Océan', subtitle: 'Sous la vague' }`.
+
+Le premier thème de la liste dans `themes.js` est celui proposé par défaut. Les variables `--show-gears`, `--show-hearts` et `--show-leaves` (`block` ou `none`) choisissent le décor d'arrière-plan.
 
 ## Lancer en local
 
@@ -115,7 +131,9 @@ En HTTPS, le navigateur se connecte automatiquement en `wss://`.
 server.js            serveur HTTP + WebSocket
 src/rooms.js         gestion des sessions en ligne
 public/index.html    interface
-public/css/style.css thème
+public/css/style.css mise en page (sans couleurs)
+public/css/themes/   un fichier par thème
+public/js/themes.js  liste des thèmes
 public/js/gomoku.js  règles (partagées avec le serveur)
 public/js/ai.js      IA (négamax alpha-bêta, évaluation par fenêtres)
 public/js/board.js   plateau SVG

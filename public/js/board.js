@@ -55,33 +55,33 @@ export class BoardView {
     const defs = el('defs', {}, svg);
     // bois sombre
     const wood = el('linearGradient', { id: 'wood', x1: '0', y1: '0', x2: '1', y2: '1' }, defs);
-    el('stop', { offset: '0', 'stop-color': '#3b2028' }, wood);
-    el('stop', { offset: '.5', 'stop-color': '#2a161d' }, wood);
-    el('stop', { offset: '1', 'stop-color': '#1b0e13' }, wood);
+    el('stop', { offset: '0', style: 'stop-color: var(--board-1)' }, wood);
+    el('stop', { offset: '.5', style: 'stop-color: var(--board-2)' }, wood);
+    el('stop', { offset: '1', style: 'stop-color: var(--board-3)' }, wood);
     const glow = el('radialGradient', { id: 'board-glow', cx: '.5', cy: '.45', r: '.65' }, defs);
-    el('stop', { offset: '0', 'stop-color': '#c75b7f', 'stop-opacity': '.16' }, glow);
-    el('stop', { offset: '1', 'stop-color': '#c75b7f', 'stop-opacity': '0' }, glow);
+    el('stop', { offset: '0', style: 'stop-color: var(--board-glow); stop-opacity: .16' }, glow);
+    el('stop', { offset: '1', style: 'stop-color: var(--board-glow); stop-opacity: 0' }, glow);
     // pierre noire : obsidienne cerclée de cuivre
     const gb = el('radialGradient', { id: 'stone-black', cx: '.36', cy: '.3', r: '.75' }, defs);
-    el('stop', { offset: '0', 'stop-color': '#7a6a6e' }, gb);
-    el('stop', { offset: '.25', 'stop-color': '#2f2529' }, gb);
-    el('stop', { offset: '.8', 'stop-color': '#0b0809' }, gb);
-    el('stop', { offset: '1', 'stop-color': '#000' }, gb);
+    el('stop', { offset: '0', style: 'stop-color: var(--stone-black-1)' }, gb);
+    el('stop', { offset: '.25', style: 'stop-color: var(--stone-black-2)' }, gb);
+    el('stop', { offset: '.8', style: 'stop-color: var(--stone-black-3)' }, gb);
+    el('stop', { offset: '1', style: 'stop-color: var(--stone-black-4)' }, gb);
     // pierre blanche : ivoire nacré
     const gw = el('radialGradient', { id: 'stone-white', cx: '.36', cy: '.3', r: '.8' }, defs);
-    el('stop', { offset: '0', 'stop-color': '#fffdf6' }, gw);
-    el('stop', { offset: '.45', 'stop-color': '#efe3cb' }, gw);
-    el('stop', { offset: '.85', 'stop-color': '#bfa98a' }, gw);
-    el('stop', { offset: '1', 'stop-color': '#8d7759' }, gw);
+    el('stop', { offset: '0', style: 'stop-color: var(--stone-white-1)' }, gw);
+    el('stop', { offset: '.45', style: 'stop-color: var(--stone-white-2)' }, gw);
+    el('stop', { offset: '.85', style: 'stop-color: var(--stone-white-3)' }, gw);
+    el('stop', { offset: '1', style: 'stop-color: var(--stone-white-4)' }, gw);
     const shadow = el('filter', { id: 'stone-shadow', x: '-50%', y: '-50%', width: '200%', height: '200%' }, defs);
     el('feDropShadow', { dx: '.05', dy: '.08', stdDeviation: '.06', 'flood-color': '#000', 'flood-opacity': '.75' }, shadow);
     // motif floral discret sur le plateau
     const pat = el('pattern', { id: 'floral', width: '2', height: '2', patternUnits: 'userSpaceOnUse', x: '-.5', y: '-.5' }, defs);
-    const flower = el('g', { fill: '#c75b7f', opacity: '.07' }, pat);
+    const flower = el('g', { style: 'fill: var(--board-flower); opacity: var(--board-flower-opacity)' }, pat);
     for (let k = 0; k < 5; k++) {
       el('ellipse', { cx: '1', cy: '.72', rx: '.12', ry: '.24', transform: `rotate(${k * 72} 1 1)` }, flower);
     }
-    el('circle', { cx: '1', cy: '1', r: '.08', fill: '#caa45d', opacity: '.25' }, pat);
+    el('circle', { cx: '1', cy: '1', r: '.08', style: 'fill: var(--board-grid)', opacity: '.25' }, pat);
 
     const bg = -m;
     const full = size - 1 + 2 * m;
@@ -128,7 +128,7 @@ export class BoardView {
         cy: y,
         r: 0.45,
         fill: player === BLACK ? 'url(#stone-black)' : 'url(#stone-white)',
-        stroke: player === BLACK ? '#b8703c' : '#caa45d',
+        style: `stroke: var(${player === BLACK ? '--stone-black-rim' : '--stone-white-rim'})`,
         'stroke-width': 0.05,
         filter: 'url(#stone-shadow)',
       }, g);
@@ -138,7 +138,7 @@ export class BoardView {
         cy: y,
         r: 0.17,
         fill: 'none',
-        stroke: player === BLACK ? '#b8703c' : '#a88552',
+        style: `stroke: var(${player === BLACK ? '--stone-black-rim' : '--stone-white-mark'})`,
         'stroke-width': 0.035,
         'stroke-dasharray': '.045 .045',
         opacity: 0.55,
